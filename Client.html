@@ -603,7 +603,10 @@
                 
                 const encrypted = await openpgp.encrypt({
                     message: await openpgp.createMessage({ text: messageText }),
-                    encryptionKeys: friendPublicKey
+                    // Encrypt to the recipient AND to ourselves, otherwise our own
+                    // sent messages cannot be decrypted when the conversation is
+                    // rendered (renderMessages decrypts every message in the thread).
+                    encryptionKeys: publicKey ? [friendPublicKey, publicKey] : friendPublicKey
                 });
                 
                 sendToServer({
